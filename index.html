@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#101510" />
+  <title>Mughal Gangster: Midnight Run</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="Mughal Gangster city motorcycle game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">MG</span><div><strong>MUGHAL<br>GANGSTER</strong><small>MIDNIGHT RUN // 01</small></div></div>
+      <div class="district"><span class="live-dot"></span><div><small>CURRENT DISTRICT</small><strong id="district-name">OLD CITY</strong></div></div>
+      <button class="icon-btn" id="sound-btn" aria-label="Toggle sound">♫ <span>SOUND</span></button>
+    </header>
+    <section class="mission-card" id="mission-card">
+      <div class="mission-kicker"><span class="diamond">◆</span> ACTIVE RUN <span class="mission-number">01 / 03</span></div>
+      <h2 id="mission-title">THE OLD CITY RUN</h2>
+      <p id="mission-copy">Ride through the golden gates. Hit every marker before time runs out.</p>
+      <div class="mission-bottom"><span id="checkpoint-label">CHECKPOINTS</span><span id="checkpoint-count">0 / 6</span></div>
+      <div class="progress-track"><i id="mission-progress"></i></div>
+    </section>
+    <section class="speed-panel">
+      <div class="speed-meta"><span>VELOCITY</span><span id="gear">GEAR 01</span></div>
+      <div class="speed-line"><strong id="speed">000</strong><span>KM/H</span></div>
+      <div class="speed-track"><i id="speed-bar"></i></div>
+      <div class="bike-tag"><span class="bike-dot"></span> ROYAL ENFIELD · 500</div>
+    </section>
+    <div class="map-panel"><div class="map-heading"><span>✦</span> CITY GRID <span id="map-coords">N 04 · E 08</span></div><canvas id="minimap" width="180" height="180"></canvas><div class="map-legend"><i></i> YOU <span>◆</span> ROUTE</div></div>
+    <div class="toast" id="toast"><span>✦</span><span id="toast-text">RUN STARTED</span></div>
+    <div class="bottom-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> DRIVE <span>·</span> <kbd>SPACE</kbd> HANDBRAKE <span>·</span> <kbd>SHIFT</kbd> NITRO</div>
+    <div class="mobile-controls" aria-label="Touch driving controls"><button data-control="left">◀</button><button data-control="brake">▼</button><button data-control="right">▶</button><button data-control="gas">▲</button><button data-control="nitro" class="nitro-touch">N₂O</button></div>
+    <div class="overlay" id="overlay">
+      <div class="intro-card">
+        <div class="intro-eyebrow"><span></span> A ROYAL CITY. A MIDNIGHT RUN.</div>
+        <div class="crest">✦</div>
+        <h1>MUGHAL<br><em>GANGSTER</em></h1>
+        <p class="intro-sub">THE MIDNIGHT RUN</p>
+        <p class="intro-copy">The old city is yours tonight. Thread the lanes, catch the checkpoints, and leave the skyline in your mirrors.</p>
+        <button id="start-btn" class="start-btn">START YOUR RIDE <span>↗</span></button>
+        <div class="intro-foot"><span>OPEN CITY · 3 RACES</span><span>WASD / ARROWS TO RIDE</span></div>
+      </div>
+      <div class="overlay-orbit orbit-one"></div><div class="overlay-orbit orbit-two"></div>
+    </div>
+    <div class="result-panel" id="result-panel" hidden><div class="result-icon">✦</div><small id="result-kicker">RUN COMPLETE</small><h2 id="result-title">THE CITY IS YOURS.</h2><p id="result-copy">A clean ride through the old city.</p><div class="result-stats"><span>DISTANCE <b id="result-distance">0.0 KM</b></span><span>BEST SPEED <b id="result-speed">000 KM/H</b></span></div><button id="next-btn" class="start-btn">NEXT RUN <span>↗</span></button></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
