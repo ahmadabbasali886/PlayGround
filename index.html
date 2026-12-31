@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mughal Gangster</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111;font-family:Impact,"Arial Black",sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;inset:0;pointer-events:none;color:white;text-shadow:0 2px 3px #000}
+.top{position:absolute;top:20px;left:24px}.brand{font-size:28px;font-style:italic;letter-spacing:1px;line-height:.9}.brand b{color:#ffb20d}.mission{margin-top:12px;width:260px;background:rgba(10,12,12,.78);border-left:4px solid #eeb22b;padding:9px 12px;font-family:Arial;font-size:12px}.mission strong{display:block;color:#ffb20d;font-size:14px;margin-bottom:3px}.stats{position:absolute;right:24px;top:20px;text-align:right}.cash{font-size:29px;color:#e9c85b}.stars{color:#f6b91b;font-size:20px}.health{width:180px;height:12px;margin-top:8px;margin-left:auto;border:2px solid #ddd;background:#222;transform:skew(-12deg)}#hp{height:100%;background:#d24b32;width:100%;transition:.2s}
+#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(7,10,10,.88),rgba(7,10,10,.15));pointer-events:auto}.panel{margin-right:42%;color:white;text-align:center}.panel h1{font-size:58px;font-style:italic;margin:0;text-shadow:4px 5px 0 #b02d20}.panel h1 span{color:#f3b61d}.panel p{font-family:Arial;letter-spacing:4px;font-size:12px}.panel button{margin-top:18px;border:2px solid #f2b51f;background:#d72e22;color:white;padding:14px 34px;font:900 18px Arial;cursor:pointer;box-shadow:0 5px 0 #76160f}.panel button:active{transform:translateY(3px);box-shadow:0 2px 0 #76160f}
+.controls{position:absolute;bottom:24px;left:24px;display:flex;gap:12px}.btn{width:74px;height:74px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(20,20,20,.45);color:white;font:28px Arial;pointer-events:auto;display:flex;align-items:center;justify-content:center}.rightControls{position:absolute;right:24px;bottom:24px;display:flex;gap:12px}.rightControls .btn{border-radius:16px;width:82px;height:82px;font-size:18px}.gas{background:rgba(205,38,28,.7)!important}
+#minimap{position:absolute;right:24px;top:105px;width:130px;height:130px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(12,18,18,.7);overflow:hidden}.mapdot{position:absolute;width:7px;height:7px;border-radius:50%;background:#f4c12d;left:61px;top:61px}.maproad{position:absolute;background:rgba(255,255,255,.12)}
+#toast{position:absolute;left:50%;bottom:130px;transform:translateX(-50%) scale(.8);padding:10px 18px;background:rgba(8,8,8,.85);border:1px solid #d7b34c;color:#f6c84b;font:16px Arial;opacity:0;transition:.25s}.show{opacity:1!important;transform:translateX(-50%) scale(1)!important}
+@media(max-width:700px){.brand{font-size:19px}.top{left:12px;top:12px}.mission{width:210px}.stats{right:12px;top:12px}.cash{font-size:22px}.health{width:110px}.panel{margin:0}.panel h1{font-size:42px}#start{background:rgba(7,10,10,.55)}#minimap{width:90px;height:90px;right:12px;top:88px}.mapdot{left:42px;top:42px}.controls{left:10px;bottom:12px}.rightControls{right:10px;bottom:12px}.btn{width:58px;height:58px}.rightControls .btn{width:64px;height:64px}.mission{font-size:10px}.mission strong{font-size:12px}}
+</style></head>
+<body>
+<canvas id="c"></canvas><div id="hud">
+<div class="top"><div class="brand">MUGHAL <b>GANGSTER</b></div><div class="mission"><strong id="missionName">THE ROYAL RUN</strong><span id="missionText">Collect 10 coins • 0/10</span></div></div>
+<div class="stats"><div class="stars">★ <span id="score">000</span></div><div class="cash">₹ <span id="cash">0</span></div><div class="health"><div id="hp"></div></div></div>
+<div id="minimap"><i class="maproad" style="width:130px;height:18px;left:0;top:56px"></i><i class="maproad" style="height:130px;width:18px;left:56px;top:0"></i><i class="mapdot" id="mapdot"></i></div>
+<div class="controls"><div class="btn" data-key="left">◀</div><div class="btn" data-key="right">▶</div></div>
+<div class="rightControls"><div class="btn" data-key="brake">BRAKE</div><div class="btn gas" data-key="gas">GAS</div></div><div id="toast">MISSION STARTED</div>
+</div>
+<div id="start"><div class="panel"><h1>MUGHAL<br><span>GANGSTER</span></h1><p>CITY BIKE RIDE</p><button id="play">PLAY NOW</button></div></div>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W,H,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const keys={left:false,right:false,gas:false,brake:false};let playing=false,last=0,t=0,cash=0,score=0,hp=100,shake=0;
+const bike={x:0,y:0,a:0,v:0};const coins=[],enemies=[],cars=[];
+function rand(a,b){return a+Math.random*(b-a)}
+for(let i=0;i<10;i++)coins.push({x:rand(-700,700),y:rand(-800,1800),got:false});
+for(let i=0;i<8;i++)enemies.push({x:rand(-650,650),y:rand(-500,1600),a:rand(0,6.28),cool:rand(0,100)});
+for(let i=0;i<12;i++)cars.push({x:(i%2?-1:1)*rand(180,500),y:i*180-500,v:rand(40,100)*(i%2?1:-1),lane:i%2});
+function reset(){bike.x=0;bike.y=0;bike.a=-Math.PI/2;bike.v=0;cash=0;score=0;hp=100;t=0;coins.forEach((q,i)=>{q.got=false;q.x=rand(-700,700);q.y=rand(-800,1800)});updateHUD()}
+function updateHUD(){document.getElementById('cash').textContent=cash;document.getElementById('score').textContent=String(score).padStart(3,'0');document.getElementById('missionText').textContent=`Collect 10 coins • ${cash}/10`;document.getElementById('hp').style.width=hp+'%';let d=document.getElementById('mapdot');d.style.left=(61+bike.x/700*55)+'px';d.style.top=(61+bike.y/2200*55)+'px'}
+function toast(s){let x=document.getElementById('toast');x.textContent=s;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1400)}
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';playing=true;reset();toast('MISSION STARTED')};
+addEventListener('keydown',e=>{let k={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'gas',w:'gas',W:'gas',ArrowDown:'brake',s:'brake',S:'brake'}[e.key];if(k)keys[k]=true;if(e.key===' ')e.preventDefault()});addEventListener('keyup',e=>{let k={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'gas',w:'gas',W:'gas',ArrowDown:'brake',s:'brake',S:'brake'}[e.key];if(k)keys[k]=false});
+document.querySelectorAll('.btn').forEach(b=>{let k=b.dataset.key;function down(e){e.prevent.preventDefault?.();keys[k]=true;b.setPointerCapture?.(e.pointerId)}function up(){keys[k]=false}b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)});
+function worldToScreen(x,y){let ca=Math.cos(-bike.a),sa=Math.sin(-bike.a);x-=bike.x;y-=bike.y;return {x:W/2+(x*ca-y*sa),y:H*.62+(x*sa+y*ca)*.58}}
+function poly(p,fill,stroke){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function road(){ctx.fillStyle='#2a352d';ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(W/2,H*.62);ctx.rotate(-bike.a);
+ctx.translate(-bike.x,-bike.y*.58);ctx.scale(.85,.58);
+for(let y=-1800;y<2200;y+=420){ctx.fillStyle='#b5a56e';ctx.fillRect(-420,y,840,420);ctx.fillStyle='#252d2c';ctx.fillRect(-360,y+30,720,360)}
+ctx.strokeStyle='rgba(246,220,150,.55)';ctx.lineWidth=4;ctx.setLineDash([30,28]);for(let y=-1800;y<2200;y+=420){ctx.beginPath();ctx.moveTo(-360,y+210);ctx.lineTo(360,y+210);ctx.stroke()}ctx.setLineDash([]);
+// buildings
+for(let ix=-1;ix<=1;ix+=2)for(let y=-1600;y<2200;y+=420){let bx=ix*520,by=y+randFixed(y)*2;drawBuilding(bx,by,210,290)}
+ctx.restore()}
+function randFixed(n){return (Math.abs(Math.sin(n*12.9898))*43758.5453)%70}
+function drawBuilding(x,y,w,h){ctx.fillStyle='#7b6548';ctx.fillRect(x-w/2,y-h/2,w,h);ctx.fillStyle='#c7b58e';ctx.fillRect(x-w/2+8,y-h/2+8,w-16,h-16);ctx.fillStyle='#3a4b4b';for(let yy=y-h/2+35;yy<y+h/2-20;yy+=55)for(let xx=x-w/2+28;xx<x+w/2-20;xx+=55){ctx.fillRect(xx,yy,25,30)}}
+function drawCoin(c){if(c.got)return;let p=worldToScreen(c.x,c.y);if(p.x<-30||p.x>W+30||p.y<-30||p.y>H+30)return;let r=12+Math.sin(t*5+c.x)*3;ctx.fillStyle='#f1bd28';ctx.beginPath();ctx.ellipse(p.x,p.y,r*.7,r,0,0,7);ctx.fill();ctx.strokeStyle='#fff09a';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#7e5818';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('₹',p.x,p.y+4)}
+function drawBike(){ctx.save();ctx.translate(W/2,H*.62);ctx.rotate(-bike.a);ctx.scale(.9,.9);
+ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,12,36,16,0,0,7);ctx.fill();ctx.fillStyle='#181818';ctx.beginPath();ctx.arc(-24,-10,13,0,7);ctx.arc(24,-10,13,0,7);ctx.fill();ctx.strokeStyle='#c9c0a9';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-24,-10);ctx.lineTo(0,8);ctx.lineTo(24,-10);ctx.stroke();ctx.fillStyle='#c62d21';ctx.fillRect(-15,-12,30,28);ctx.fillStyle='#202526';ctx.fillRect(-19,-18,38,10);ctx.fillStyle='#e9e4c9';ctx.beginPath();ctx.arc(0,-10,8,0,7);ctx.fill();ctx.restore()}
+function drawEnemy(e){let p=worldToScreen(e.x,e.y);if(p.x<-50||p.x>W+50||p.y<-50||p.y>H+50)return;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(p.x,p.y+14,20,8,0,0,7);ctx.fill();ctx.fillStyle='#1a1a18';ctx.fillRect(p.x-15,p.y-8,30,28);ctx.fillStyle='#a77b54';ctx.beginPath();ctx.arc(p.x,p.y-14,12,0,7);ctx.fill();ctx.fillStyle='#eee5ce';ctx.fillRect(p.x-10,p.y-15,20,4)}
+function drawCar(c){let p=worldToScreen(c.x,c.y);if(p.x<-80||p.x>W+80||p.y<-80||p.y>H+80)return;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(c.lane?-bike.a:-bike.a);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-28,-12,56,30);ctx.fillStyle=c.lane?'#a9b7b2':'#b33a31';ctx.fillRect(-25,-17,50,34);ctx.fillStyle='#26343a';ctx.fillRect(-17,-13,34,16);ctx.restore()}
+function update(dt){if(!playing)return;t+=dt;let acc=keys.gas?210:keys.brake?-180:-18;if(bike.v>0||keys.gas)bike.v+=acc*dt;bike.v*=keys.brake?.94:.985;bike.v=Math.max(-60,Math.min(240,bike.v));let turn=(keys.left?-1:0)+(keys.right?1:0);bike.a+=turn*dt*(1.7*(bike.v/100+ .25));bike.x+=Math.sin(bike.a)*bike.v*dt;bike.y-=Math.cos(bike.a)*bike.v*dt;
+coins.forEach(c=>{if(!c.got&&Math.hypot(c.x-bike.x,c.y-bike.y)<42){c.got=true;cash++;score+=100;if(cash>=10){toast('MISSION COMPLETE!');hp=Math.min(100,hp+20)}else toast('+ ₹ 500');updateHUD()}});
+enemies.forEach(e=>{let dx=bike.x-e.x,dy=bike.y-e.y,d=Math.hypot(dx,dy);if(d<900){e.a=Math.atan2(dy,dx);e.x+=Math.sin(e.a)*28*dt;e.y-=Math.cos(e.a)*28*dt}if(d<34){hp-=30*dt;shake=5;updateHUD();if(hp<=0){hp=100;bike.x=0;bike.y=0;bike.v=0;toast('YOU GOT HOSPITALIZED')}}});cars.forEach(c=>{c.y+=c.v*dt;if(c.y>2200)c.y=-1800;if(c.y<-1800)c.y=2200;if(Math.hypot(c.x-bike.x,c.y-bike.y)<38){hp-=35*dt;shake=8;updateHUD()}})}
+function frame(now){let dt=Math.min((now-last)/1000,.033);last=now;update(dt);ctx.save();if(shake>0){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.88}road();coins.forEach(drawCoin);cars.forEach(drawCar);enemies.forEach(drawEnemy);drawBike();ctx.restore();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></body></html>
